@@ -1,0 +1,8 @@
+# 万象的独立反查。遇到不会读的字，先按反引号（`），再输入部件读音或笔画。
+# 例如 `mumu 的候选中有“林”，`hspn 可以查到“木”。平时输入中文无需使用反查。
+patch:
+  speller/algebra:
+    __patch:
+      - wanxiang_algebra:/reverse/小鹤双拼  # 部件读音与主方案一样使用小鹤双拼
+      - wanxiang_algebra:/reverse/hspzn    # 笔画按键为 h 横、s 竖、p 撇、z 折、n 捺
+      - wanxiang_algebra:/26jian           # 保持与主方案一致的 26 键布局

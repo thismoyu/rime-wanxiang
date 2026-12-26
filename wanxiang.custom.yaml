@@ -1,0 +1,54 @@
+# 万象 Base 主方案，部署时覆盖 wanxiang.schema.yaml 中对应的选项。
+# 此处与混输、反查补丁共用小鹤双拼。更换双拼时，三个文件中的拼写规则要一起调整。
+patch:
+  # 按顺序应用 wanxiang_algebra.yaml 中的规则，词库里仍然写带调全拼。
+  speller/algebra:
+    __patch:
+      - wanxiang_algebra:/base/小鹤双拼  # 把中文读音转为小鹤双拼，例如 pwvi 输入“配置”
+      - wanxiang_algebra:/26jian        # 使用标准 26 键字母布局
+
+  # reset 指定进入方案时的状态。@N 是从 0 开始的位置，升级时核对 switches 的顺序。
+  switches/@0/reset: 0  # ascii_mode 默认中文，纯英文交给 Fcitx5 的 keyboard-us
+  switches/@4/reset: 0  # english_chinese 关闭英译中，仍可补全英文单词
+  switches/@5/reset: 1  # user_predict_reorder 按上下文调频，改为 0 关闭，改为 2 上屏后弹出预测
+
+  # Fcitx5 托盘保留中英标点（@1）、半角全角（@2）和 Emoji（@3）。
+  switches/@7: null  # 移除简繁选项，保留上游 Ctrl+Shift+4 快捷键和转换词典
+
+  # 移除 states 只隐藏标签，保留开关和默认状态。删除对应行即可恢复菜单项。
+  switches/@4/states: null   # 英译中
+  switches/@5/states: null   # 预测与上下文调频
+  switches/@6/states: null   # 输入编码显示
+  switches/@8/states: null   # 简码
+  switches/@9/states: null   # 拼音注释
+  switches/@10/states: null  # 提示
+  switches/@11/states: null  # 字集过滤
+  switches/@12/states: null  # 单字优先
+  switches/@13/states: null  # 英文候选
+
+  # my_words.dict.yaml 用 import_tables 合并官方和个人词表。
+  # 本机 librime 1.10 只改其中一份词表后，重新部署即可生效，无需清缓存。
+  translator/dictionary: my_words     # 主词库入口从 wanxiang.dict.yaml 改为 my_words.dict.yaml
+  translator/user_dict: wanxiang      # 选词记录保存在本机的 wanxiang.userdb
+  translator/enable_user_dict: true   # 学习选词习惯，按使用情况调整词频
+
+  # 本机 librime-lua 缺少 composition:spans()，移除输入过程中的 super_lookup 辅码筛选。
+  # 反引号开头的独立反查仍可用。升级万象时核对第 3 个过滤器是否仍是 super_lookup。
+  engine/filters/@2: null
+
+  # 试用 Caps Lock 下的编辑键。default.custom.yaml 将 Caps_Lock 设为 noop，中文模式下仍可补全大写英文。
+  # 此时 Fcitx5 传来的是 Lock+Return，普通 Return 绑定匹配不到，可能在英文上屏前误发消息。
+  # 有待上屏内容时，回车原样上屏，空格选词，Shift+回车也可能先上屏。无待上屏内容时，回车交给应用。
+  # 如需还原，删除下面 5 行 Lock+ 绑定，按 README 的「只更新客制化文件」重新部署。
+  "editor/bindings/Lock+Return": commit_raw_input    # 原样上屏，例如 API
+  "editor/bindings/Lock+KP_Enter": commit_raw_input  # 小键盘回车同上
+  "editor/bindings/Lock+BackSpace": revert           # 退格
+  "editor/bindings/Lock+space": confirm              # 确认候选词
+  "editor/bindings/Lock+Escape": cancel              # 取消输入
+
+  # 中文状态下可以直接输入英文。回车沿用万象的默认行为，原样提交 getUserInfo 等标识符。
+  wanxiang_english/enable_completion: true   # 输入 comput 可选 compute、computer
+  wanxiang_english/initial_quality: 1.0      # 英文初始权重从 2.1 调低到 1.0，中文为 3
+  wanxiang_english/max_candidates: 2         # 英文词库最多给出 2 个候选，混合词另算
+  wanxiang_english/english_spacing: "off"    # 连续选英文单词时不自动加空格
+  wanxiang_mixedcode/enable_completion: true # 补全中英混合词，编码规则见 wanxiang_mixedcode.custom.yaml

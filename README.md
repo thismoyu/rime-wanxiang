@@ -1,3 +1,47 @@
+# 我的万象 Base（小鹤双拼）
+
+## 全量部署（首次安装或上游更新后）
+
+- **首次安装**　按 [Linux 指引](docs/doc/fcitx5-linux.md) 安装依赖和 `rsync`，执行 `ghq clone --partial blobless thismoyu/rime-wanxiang`。先将[万象 Base 包](https://github.com/amzxyz/rime-wanxiang/releases/latest/download/rime-wanxiang-base.zip)解压到 `~/.local/share/fcitx5/rime/`，把[语法模型](https://github.com/amzxyz/rime-wanxiang-data/releases/download/LTS/wanxiang-lts-zh-hans.gram)放在同一目录。Base 包提供仓库里没有的 OpenCC 编译词典。
+- **上游更新后**　将上游 `wanxiang` 合并到 `personal`。若已在 GitHub 合并，先在本地仓库执行 `git pull --ff-only`。
+
+```bash
+repo="$(ghq root)/github.com/thismoyu/rime-wanxiang"
+mkdir -p ~/.local/share/fcitx5/rime/
+rsync -a --exclude='.*' --exclude='[Cc]ustom_*.txt' "$repo/" ~/.local/share/fcitx5/rime/
+```
+
+全量部署会覆盖官方词库，跳过所有隐藏文件和目录（含 `.git`、`.github`），保留本地自定义短语和 OpenCC 自定义词表。不要加 `--delete`，以免删除模型和学习记录。
+
+## 只更新客制化文件
+
+修改 `*.custom.yaml`、[常用词](my_words.dict.yaml) 或 [计算机术语](my_computer.dict.yaml) 后，只复制这六个文件。
+
+```bash
+cd "$(ghq root)/github.com/thismoyu/rime-wanxiang" &&
+  cp *.custom.yaml my_*.dict.yaml ~/.local/share/fcitx5/rime/
+```
+
+**两种部署完成后，都在 Fcitx5 的中州韵菜单点「重新部署」。**
+
+## 日常更新官方词库
+
+1. 从 [rime-wanxiang-updater 发布页](https://github.com/ca-x/rime-wanxiang-updater/releases/latest) 下载 Linux 版。以 x86_64 为例，在下载目录执行 `chmod +x rime-wanxiang-updater-linux-amd64`，再运行 `./rime-wanxiang-updater-linux-amd64`。
+2. 首次运行选择「基础版（Base）」，确认 Rime 用户目录为 `~/.local/share/fcitx5/rime/`。
+3. **日常只选「词库更新」**，工具会自动部署。仓库里的 `dicts/` 无需同步，方案升级仍按上面的全量部署流程操作。
+
+## Fcitx5 设置
+
+打开 `fcitx5-configtool`，让 Fcitx5 管理中英文切换，方便 Neovim 的 `im-select` 识别当前输入法。
+
+- **输入法**　同一组内依次放「键盘 - 英语（美国）」（`keyboard-us`）和「中州韵」（`rime`）。保留 `DefaultIM=rime`，激活后使用中州韵。
+- **全局选项 → 行为**　关闭「默认状态为激活」，将「共享输入状态」设为「否」。新建输入上下文默认英文，切回原窗口时可能保留中文。
+- **全局选项 → 快捷键**　将「切换启用/禁用输入法」设为 `Ctrl+Space`，备用键设为左 `Shift`。Rime 内部的 Shift 切换已关闭。
+
+若希望切换应用时恢复英文，在支持「重新聚焦时重置状态」的版本中将其设为「程序」。本机 Fcitx5 5.1.7 没有此选项。
+
+---
+
 <div align="center">
 
 # 🌳 万象拼音

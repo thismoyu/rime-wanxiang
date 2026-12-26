@@ -1,0 +1,23 @@
+# 主词库入口。日常加词直接追加到文件末尾，修改后重新部署 Rime。
+# 手写词条随仓库保存，自动学习的词频保存在本机。不要把私密词条提交到公开仓库。
+---
+name: my_words                 # 与 wanxiang.custom.yaml 中的 translator/dictionary 一致
+version: "1"                   # 词库版本，日常加词无需递增
+sort: by_weight                # 按权重设置初始排序，实际候选还受用户词频影响
+use_preset_vocabulary: false   # 不额外导入 Rime 的预设词汇表
+# 部署时合并以下词表。路径省略 .dict.yaml 后缀，更新 dicts/ 不会覆盖根目录的个人词库。
+import_tables:
+  # 前七项与万象 Base 一致。若上游增删词表，对照 wanxiang.dict.yaml 更新这份列表。
+  - dicts/zi       # 单字及其带调读音
+  - dicts/jichu    # 基础词汇
+  - dicts/cuoyin   # 常见错音、错字的兼容词条
+  - dicts/duoyin   # 多音字和不同读音的词组
+  - dicts/diming   # 地名
+  - dicts/mingren  # 名人姓名
+  - dicts/yiren    # 艺人姓名
+  - my_computer    # 个人计算机术语，单独维护在 my_computer.dict.yaml
+...
+
+# 每行依次填写词语、带调全拼、权重。三列之间用 Tab，拼音音节之间用空格。
+词库同步	cí kù tóng bù	1
+上下文调频	shàng xià wén tiáo pín	1

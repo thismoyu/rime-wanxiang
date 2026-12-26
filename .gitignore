@@ -9,4 +9,11 @@ sync/
 installation.yaml
 user.yaml
 *.custom.yaml
+# 只将根目录这四个个人补丁加入版本管理，其他本地补丁仍然忽略。
+!/default.custom.yaml
+!/wanxiang.custom.yaml
+!/wanxiang_mixedcode.custom.yaml
+!/wanxiang_reverse.custom.yaml
+# 本地下载的万象语法模型体积较大，不随配置提交。
+*.gram
 .DS_Store

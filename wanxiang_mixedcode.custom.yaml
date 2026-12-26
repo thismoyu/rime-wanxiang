@@ -1,0 +1,8 @@
+# 万象主方案自动调用混合词库，在中文状态下输入 dockerjkxl 就能选“Docker镜像”。
+# 这里控制混合词的编码。纯英文补全和英文候选数量在 wanxiang.custom.yaml 中设置。
+patch:
+  speller/algebra:
+    __patch:
+      - wanxiang_algebra:/mixed/混合派生  # 先为含英文、数字等的词条生成多种可用编码
+      - wanxiang_algebra:/mixed/小鹤双拼  # 中文部分按小鹤双拼输入，例如“镜像”用 jkxl
+      - wanxiang_algebra:/26jian         # 保持与主方案一致的 26 键布局

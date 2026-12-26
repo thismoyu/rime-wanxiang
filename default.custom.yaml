@@ -1,0 +1,11 @@
+# Rime 全局设置，部署时覆盖 default.yaml 中对应的选项。
+patch:
+  # 方案菜单只显示万象 Base。混输和反查由万象自动调用，无需切换方案。
+  schema_list:
+    - schema: wanxiang
+
+  # 用 Fcitx5 在 keyboard-us 和 rime 之间切换，方便 Neovim 的 im-select 跟踪状态。
+  # 单按 Shift 或 CapsLock 不切换 Rime 内部的中英文模式，其他按键沿用万象默认设置。
+  ascii_composer/switch_key/Shift_L: noop
+  ascii_composer/switch_key/Shift_R: noop
+  ascii_composer/switch_key/Caps_Lock: noop
